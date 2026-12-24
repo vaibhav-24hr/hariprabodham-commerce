@@ -1,5 +1,5 @@
 import "./Header.css";
-import { HeaderAction } from "./HeaderActions";
+import { HeaderAction } from "./HeaderAction";
 import Navigation from "./Navigation";
 
 export default function Header() {
