@@ -28,7 +28,6 @@ export default function Navigation() {
             <a href={item.path}>{item.label}</a>
           </li>
         ))}
-        {/* <li onClick={}>{navigationItems.}</li> */}
       </ul>
     </nav>
   );

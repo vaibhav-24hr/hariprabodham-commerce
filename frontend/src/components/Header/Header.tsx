@@ -1,4 +1,5 @@
-import {} from "./Header.css";
+import "./Header.css";
+import { HeaderAction } from "./HeaderActions";
 import Navigation from "./Navigation";
 
 export default function Header() {
@@ -6,6 +7,7 @@ export default function Header() {
     <header className="header">
       <h1>Hariprabodham Pharma</h1>
       <Navigation />
+      <HeaderAction />
     </header>
   );
 }

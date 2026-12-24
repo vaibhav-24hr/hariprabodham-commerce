@@ -1,34 +1,62 @@
 .header {
     padding: 20px 24px;
-    border-bottom: 1px solid #e5e7eb;
-    /* flex: auto; */
+    border-bottom: 1px solid var(--color-border);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 32px;
-
-    /* flex-direction: column; */
-}
-
-.header li {
-    list-style: none;
-    text-decoration: none;
-
 }
 
 .header nav ul {
     display: flex;
     gap: 32px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
 .header li a {
-    /* list-style: none; */
     text-decoration: none;
-    color: black;
+    color: var(--color-text);
+    transition: color 0.2s ease;
+}
 
+.header li a:hover {
+    color: var(--color-primary-hover);
+}
+
+.header li a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
 }
 
 .header h1 {
     margin: 0;
     font-size: 24px;
+    color: var(--color-primary);
+}
+
+.header-action {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-action button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-primary);
+    transition: color 0.2s ease;
+
+
+}
+
+.header-action button:hover {
+    color: var(--color-primary-hover);
+}
+
+.header-action button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
 }

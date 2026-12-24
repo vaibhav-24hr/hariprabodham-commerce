@@ -1,3 +1,12 @@
+/* Color & Design System */
+:root {
+  --color-primary: #164438;
+  --color-primary-hover: #26735e;
+  --color-text: #18251f;
+  --color-background: #ffffff;
+  --color-border: #e5e7eb;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -5,6 +14,6 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #ffffff;
-  color: #18251f;
+  background-color: var(--color-background);
+  color: var(--color-text);
 }
