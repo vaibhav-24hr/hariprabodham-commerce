@@ -1,4 +1,7 @@
 import "./AnnouncementBar.css";
+import { useState } from "react";
+import { X } from "lucide-react";
+
 type AnnouncementBarProps = {
   message: string;
   backgroundColor?: string;
@@ -7,15 +10,26 @@ type AnnouncementBarProps = {
 
 export function AnnouncementBar(props: AnnouncementBarProps) {
   const backgroundColor = props.backgroundColor ?? "var(--color-primary)";
-  const textColor = props.textColor ?? "var(--color-text)";
+  const textColor = props.textColor ?? "var(--color-on-primary)";
+
+  const [isVisible, setIsVisible] = useState(true);
+  if (!isVisible) {
+    return null;
+  }
+
   return (
-    <>
-      <h1
-        className="announcement-bar"
-        style={{ color: textColor, backgroundColor: backgroundColor }}
+    <div
+      style={{ color: textColor, backgroundColor: backgroundColor }}
+      className="announcement-bar"
+    >
+      <span>{props.message}</span>
+      <button
+        type="button"
+        onClick={() => setIsVisible(false)}
+        aria-label="close announcement"
       >
-        {props.message}
-      </h1>
-    </>
+        <X size={18} strokeWidth={2} />
+      </button>
+    </div>
   );
 }
