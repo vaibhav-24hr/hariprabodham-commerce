@@ -17,11 +17,17 @@ const navigationItems: NavigationItem[] = [
 ];
 
 //  **component function and logic
+type NavigationProps = {
+  isMenuOpen: boolean;
+};
 
 // **Return JSX and export
-export default function Navigation() {
+export default function Navigation(props: NavigationProps) {
   return (
-    <nav>
+    <nav
+      id="main-navigation"
+      className={props.isMenuOpen ? "navigation open" : "navigation"}
+    >
       <ul>
         {navigationItems.map((item) => (
           <li key={item.path}>
