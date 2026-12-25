@@ -139,6 +139,8 @@ Next render   -> read that array -> map each item to a list entry again
 
 **Common mistake** — Assuming this prevents React from rendering again. It only lets us reuse the array. For four links, the main benefit is making it clear which data stays fixed. The `NavigationItem` interface describes the data for TypeScript and disappears when the code becomes JavaScript.
 
+**Product card example** — A static array declared above a component in the same file also survives re-renders. A separate `src/data/products.ts` file gives the homepage and shop a shared source of sample data. Declaring the array inside the component function would create a new array each time the function runs.
+
 ## Q7. Why are my links still vertical after I apply Flexbox to the header?
 
 **Interview answer**

@@ -26,3 +26,25 @@ TypeScript infers that `menuButtonRef.current` can be an `HTMLButtonElement` or 
 **Project example** — When Escape closes the mobile menu, the handler should return focus to the toggle. The button is available through `menuButtonRef.current`. Put the optional chain after `current` so the call to `focus()` runs only when the button exists.
 
 **Common mistake** — Checking whether the button exists tells us nothing about whether the menu is open. The toggle stays mounted in both states. Check `isMenuOpen` separately so Escape leaves focus alone when the menu is already closed.
+
+## Q3. How do you choose fields and types for a product card?
+
+**Interview answer** — I start with what shoppers need to compare products and what the component needs to identify each item. I keep product details and batch information separate.
+
+**Project example** — For the first Featured Products mockup, use a numeric ID, a name, a short description, an image URL and a price. TypeScript uses `number` for both whole and fractional values. A field name such as `priceInCents` makes the unit clear. For example, 1299 cents displays as $12.99. The type alone cannot enforce whole cents.
+
+**Common mistake** — Putting one expiry date on the product when two batches can expire on different dates. A batch can carry an `expiryDate` string in `YYYY-MM-DD` format. The product detail page can use `string[]` for individually listed ingredients and `number` for weight in grams when relevant.
+
+## Q4. What do `:` and `=` mean in a TypeScript variable declaration?
+
+**Remember**
+
+- `:` specifies the type.
+- `=` assigns the value.
+
+```typescript
+const products : Product[] = [];
+const name : string = "Vaibhav";
+```
+
+**How to read it** — `Product[]` describes an array of products, and `[]` creates an empty array. In the second example, `string` is the type and `"Vaibhav"` is the value.
