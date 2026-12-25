@@ -164,6 +164,132 @@ header.header         Flexbox here arranges h1 and nav
 
 **Try it in the browser:** Inspect the `ul` in DevTools. Toggle `display: flex` on it and watch the list change. With the default row direction, the four items sit side by side. The brand stays in place.
 
+## Q8. Why use inline styling when we already have external CSS?
+
+**Interview answer**
+
+> I use external CSS for static styling, such as padding, typography and alignment. I use dynamic styling when CSS values depend on component props or application data.
+
+**How it works** — Props are values a parent passes to a component. React’s `style` prop lets me apply a value directly to an element and update it when the data changes.
+
+**Project example** — `AnnouncementBar.css` sets the padding, font size and text alignment. In `AnnouncementBar.tsx`, the `backgroundColor` and `textColor` props control the colors through inline styles. If the parent leaves either color out, the component uses a CSS variable as a fallback.
+
+## Q9. Why declare `isMenuOpen` in `Header.tsx` instead of `Navigation.tsx` if we want to show and hide the navigation?
+
+**Interview answer**
+
+> I keep the menu state in Header because both the hamburger button and Navigation need it. Header is their closest common parent, so it can manage the state and pass it to Navigation through props. That gives both parts of the menu a single source of truth.
+
+**Why Header owns the state**
+
+```text
+Header (owns isMenuOpen)
+├── Brand name
+├── Navigation
+├── HeaderAction
+└── Menu toggle button
+```
+
+Two parts of the mobile header need the same answer to “Is the menu open?”
+
+- The **toggle button** uses `isMenuOpen` to show the Menu or X icon and to tell screen readers whether the menu is expanded.
+- **Navigation** can receive `isMenuOpen` as a prop to decide whether to show or hide its links on mobile.
+
+Moving shared state to the closest common parent is called **lifting state up**. Keeping one value in `Header` prevents the button from showing a close icon while a separate value in `Navigation` keeps the links hidden.
+
+## Q10. Does Flexbox `order` change the DOM or the Tab sequence?
+
+**Interview answer**
+
+> Flexbox `order` changes the visual arrangement of items. The DOM stays the same. By default, Tab follows the order of focusable elements in the DOM.
+
+**Project example** — In the original mobile header, `Header.tsx` rendered `Navigation` before `HeaderAction`. At 768px and below, `order: 1` in `Header.css` put the open links below the action buttons. The brand heading is skipped because it isn't focusable by default.
+
+```text
+Visual order      Menu → Search → Account → Cart → Home → Shop → About → Contact
+Default Tab order Menu → Home → Shop → About → Contact → Search → Account → Cart
+```
+
+**Experiment** — After moving `HeaderAction` before `Navigation` in JSX, I tabbed through both layouts. The action buttons came before the links in both, even though the mobile layout looked unchanged. When I restored the original JSX, Tab reached the open menu links before the actions on mobile. This lets keyboard users reach Home without passing three unrelated buttons.
+
+**Common mistake** — Judging keyboard usability from the visual layout alone. Open the menu with Enter and check how many times you need to press Tab to reach Home. Use Shift+Tab to check the return path.
+
+## Q11. Which class changes when the mobile menu opens?
+
+**Interview answer** — I keep the `navigation` class on the menu and add `open` when it expands. This lets me target the menu separately from any other navigation inside the header.
+
+**Project example** — In `Navigation.tsx`, React chooses the classes from `isMenuOpen`. At widths up to 768px, these rules in `Header.css` determine visibility.
+
+| State | Classes on the element | Result |
+| --- | --- | --- |
+| Closed | `navigation` | The base rule hides the menu. |
+| Open | `navigation open` | Both rules match. The more specific `.header .navigation.open` rule shows it. |
+
+**Common mistake** — Assuming `.navigation` means the menu is open. It identifies the menu in both states. The broader `.header nav` selector also matches any future `nav` inside the header, even one that should stay visible.
+
+## Q12. Should `aria-controls` change when the menu opens?
+
+**Interview answer** — No. The button controls the same navigation element in both states. Its `aria-controls` value identifies that element by ID. The button's `aria-expanded` value tells users whether the menu is open.
+
+**Project example** — A customer using a screen reader needs to identify the icon button and know whether the menu is open. The header exposes three pieces of information to assistive technologies.
+
+| Button attribute | What it communicates | Project value |
+| --- | --- | --- |
+| `aria-label` | What the button does | Open Menu or Close Menu |
+| `aria-expanded` | Whether the menu is open | The current value of `isMenuOpen` |
+| `aria-controls` | Which element the button controls | `main-navigation`, the ID of the `nav` |
+
+**Bug we fixed** — The button referenced `main-navigation`, but the navigation ID was `main_navigation`. The menu still opened because React updated the state and CSS showed the links. The browser could not resolve the accessibility relationship because a hyphen and an underscore are different characters. Both values now use `main-navigation`.
+
+**Common mistake** — Giving the menu icon a CSS class named `aria-controls` does not establish an accessibility relationship. Inspect the button in both states and check that its `aria-controls` attribute matches the navigation's unique ID.
+
+## Q13. Why handle Escape on the header?
+
+**Interview answer** — I handle Escape on the header because keyboard events bubble from the focused element to its ancestors. One handler can receive the event from the toggle or a navigation link.
+
+**Project example** — The hamburger and X are icons inside the same button. When focus moves to Shop, the button is outside the event path. The header is still on that path.
+
+```text
+Focus on toggle    button → header
+Focus on Shop      link → li → ul → nav → header
+```
+
+**Common mistake** — Passing a key name as a string to `onKeyDown` causes TypeScript error TS2322. React expects a function. Inside it, check whether `event.key` is `Escape` and the menu is open before closing it. Other keys, including Tab, should keep their usual behavior.
+
+## Q14. When should I pass a handler directly or use an arrow function in JSX?
+
+**Interview answer** — I pass an existing function directly when it already does what I need with the event React supplies. I use an inline arrow when I want to pass a different value or run a short action after the event.
+
+**Hint** — Ask yourself, “What will React pass in, and what does my function expect?” The same rule applies in JavaScript and TypeScript. A named handler can itself be an arrow function.
+
+| Example from the project | What happens when the event fires |
+| --- | --- |
+| `onKeyDown={handleKeyDown}` in `Header.tsx` | React passes the keyboard event to the handler. It reads `event.key`. |
+| `onClick={() => setIsVisible(false)}` in `AnnouncementBar.tsx` | The arrow ignores the click event and passes `false` to the state setter. |
+| `onClick={() => setIsMenuOpen((prev) => !prev)}` in `Header.tsx` | The outer arrow handles the click. React calls the inner arrow with the previous menu state to calculate the next one. |
+
+**TypeScript hint** — In `Header.tsx`, `React.KeyboardEvent<HTMLElement>` describes the keyboard event handled on the header. The event carries details such as the key pressed. The boolean describes whether the menu is open. For an inline handler, TypeScript can infer the event type from the JSX attribute. Hover over `onKeyDown` in your editor to see the expected type.
+
+**Common mistakes**
+
+- `onKeyDown={() => handleKeyDown(e)}` refers to an undeclared `e`. The empty parentheses declare no parameter. If you only need to forward the event, pass the handler directly.
+- `onClick={setIsVisible(false)}` calls the setter during rendering. Pass a function so React can call it after the click.
+
+## Q15. Why initialize a DOM ref with `null`?
+
+**Interview answer** — I start the ref with `null` because React hasn't attached the button to the ref during the first render. Once React mounts the button, it stores the DOM element in `ref.current`. When React removes the button, it resets `ref.current` to `null`.
+
+| Hook | Purpose |
+| --- | --- |
+| `useState` | Manage data that affects rendering |
+| `useRef` | Access a DOM element directly |
+
+**Project example** — In `Header.tsx`, `isMenuOpen` determines which icon React renders. The button stays mounted while the icon changes. A ref to that button lets us return keyboard focus after Escape. Changing a ref's current value does not trigger a render.
+
+**TypeScript hint** — Use `HTMLButtonElement` as the type argument in angle brackets after `useRef`. Pass `null` as the initial value in parentheses. The type describes the element, and the value means no element is attached yet.
+
+**Common mistake** — Attaching the ref to the Menu icon gives you an SVG element that disappears when the X icon replaces it. Attach the ref to the button that receives keyboard focus.
+
 ## Quick recall
 
 - **`.tsx`** lets you write TypeScript with JSX, such as `<Header />`.
