@@ -6,6 +6,8 @@
 
 Follow the first render of the **Hariprabodham Pharma** header. All paths below are relative to `frontend/`.
 
+The examples assume that `App.tsx` can load the header from `src/components/Header/Header.tsx`. Each question changes one thing at a time.
+
 ```text
 index.html                  Provides <div id="root"></div> and loads main.tsx
     ↓
@@ -15,11 +17,13 @@ src/main.tsx                Creates a React root and calls root.render(...)
     ↓
 src/App.tsx                 App chooses which components to show
     ↓
-src/components/Header.tsx   Header returns a <header> containing an <h1>
-    ↓
+src/components/Header/Header.tsx
+    ↓                       Header renders the brand and <Navigation />
+src/components/Header/Navigation.tsx
+    ↓                       Navigation turns each item into a link
 React DOM                   Updates the browser's DOM inside #root
     ↓
-Browser                     Displays “Hariprabodham Pharma”
+Browser                     Displays the brand and four navigation links
 ```
 
 **Which component is the parent?** `App` is the parent of `Header` because it renders `<Header />`. The file `main.tsx` starts the application. It plays a similar role to Java’s `main()` method.
@@ -31,6 +35,8 @@ Browser                     Displays “Hariprabodham Pharma”
 > In my project, main.tsx connects React to the root element in index.html. App.tsx defines the root component and decides what appears on the page. Right now, App renders the header. If I create the root but never render anything into it, the page stays blank.
 
 **Key distinction:** Importing `App` makes it available to use. Calling `root.render(<App />)` asks React to display it. The actual project also wraps `<App />` in `<StrictMode>`.
+
+The **DOM** is the browser’s tree of page elements. In our project, `createRoot` gives React control of one element in that tree, the empty `div` with the ID `root`. Creating the root alone leaves that element empty.
 
 **Debugging clue:** If the browser tab still says “Hariprabodham Pharma” but the page is blank, the title may be coming from `index.html`. Check the browser console and inspect `#root` before changing the header CSS.
 
@@ -48,6 +54,241 @@ Browser                     Displays “Hariprabodham Pharma”
 | Will removing it change those checks in production? | No. The extra checks already run only in development. |
 
 **Project example:** Suppose the mobile menu listens for the Escape key. If its Effect registers a listener without removing it during cleanup, running the Effect again can leave two listeners active. StrictMode can help you spot that problem while developing.
+
+An **Effect** lets a component connect to something outside React, such as the browser’s keyboard events. **Cleanup** undoes that work. In this example, the expected development sequence is `attach listener → remove listener → attach listener`. Only one listener should remain.
+
+**Common mistake** — Seeing two development render logs and assuming users will see two headers. React can call the component twice to check its behavior and still display one header.
+
+## Q3. What happens if I delete App.css but leave its import in App.tsx?
+
+**Interview answer**
+
+> Vite still looks for the file because I imported it. If the file is missing, the page can fail to load and the build fails. I need to remove the import when I delete the stylesheet.
+
+**Remember:** `import "./App.css";` loads styles directly. Even if no CSS rule matches the page, Vite still needs to find the file.
+
+**How it works** — A stylesheet import tells Vite to load a file for its effect on the page. Vite first works out which file the path points to. This step is called **resolving the import**.
+
+**Project example** — We removed both `src/App.css` and its import during cleanup. If we put back just the import, this is what happens when the browser requests the app.
+
+```text
+Vite reads src/App.tsx
+  -> finds the relative path ./App.css
+  -> looks for src/App.css
+  -> cannot find it, so App fails to load
+```
+
+**Common mistake** — Expecting a page with missing styles to appear. An empty stylesheet still loads. A missing file breaks the import, even when TypeScript reports no error.
+
+## Q4. What happens if I import Header but never render it?
+
+**Interview answer**
+
+> Importing Header makes it available. I need to render `<Header />` to see it on the page. If I never use the import, our lint and TypeScript checks both flag it.
+
+**Project example:** Assuming the file exists and the rest of the code is valid, Vite can still serve the app. In our project, the unused import fails ESLint and triggers TypeScript error `TS6133` because `noUnusedLocals` is enabled.
+
+**How it works** — An import gives `App.tsx` a name it can use. React renders the header when `App` includes it in the JSX it returns. JSX is the HTML-like part of a React component that describes what to display.
+
+```text
+App returns the header  -> Header renders the brand and Navigation
+App returns an empty fragment -> no brand or links appear
+```
+
+**Common mistake** — Treating “unused” and “invisible” as the same thing. If a condition hides the header, the code still refers to `Header`. ESLint’s `@typescript-eslint/no-unused-vars` rule checks for references in the code, regardless of what appears on screen.
+
+## Q5. Why can npm run dev work while npm run build fails?
+
+**Interview answer**
+
+> Vite can turn TypeScript into JavaScript and show the page without checking every type. Our build runs TypeScript first. If that check fails, Vite never starts the production build.
+
+| Command in `frontend/` | What it does in this project |
+| --- | --- |
+| `npm run dev` | Starts Vite so I can see changes in the browser. |
+| `npm run lint` | Runs ESLint separately to check code quality. |
+| `npm run build` | Runs `tsc -b && vite build`. The second command runs only if the first succeeds. |
+
+**How it works** — In `package.json`, `tsc` runs the TypeScript compiler. The `-b` option tells it to follow the projects listed in `tsconfig.json`. The `&&` means “continue only if the first command succeeds.”
+
+**Project example** — Suppose we keep the `Header` import but remove its only use. The app’s TypeScript settings in `tsconfig.app.json` enable `noUnusedLocals`, which flags unused local names, including imports.
+
+```text
+dev   -> Vite serves the page -> header is absent
+build -> TypeScript finds the unused Header import (TS6133)
+      -> build stops before vite build
+```
+
+**Common mistake:** An unused import and an unused file are different. A leftover image in the assets folder does not automatically cause an unused-import error.
+
+## Q6. Why keep static navigation data outside the React component?
+
+**Interview answer**
+
+> My links stay the same when the component renders again. I keep the array outside the function so React can reuse the same data and the rendering logic stays easy to read.
+
+**Project example:** Home, Shop, About and Contact are fixed for now. If the links later depend on who is signed in, I can use that information inside the component to decide which links to show.
+
+**How it works** — In `src/components/Header/Navigation.tsx`, `navigationItems` is at **module scope**, which means it lives outside the component function. JavaScript creates the array when it runs the file. An array written inside the function would be created again on each call.
+
+```text
+Module loads  -> create navigationItems once
+First render  -> read that array -> map each item to a list entry
+Next render   -> read that array -> map each item to a list entry again
+```
+
+**Common mistake** — Assuming this prevents React from rendering again. It only lets us reuse the array. For four links, the main benefit is making it clear which data stays fixed. The `NavigationItem` interface describes the data for TypeScript and disappears when the code becomes JavaScript.
+
+## Q7. Why are my links still vertical after I apply Flexbox to the header?
+
+**Interview answer**
+
+> Flexbox arranges direct children. The header has two children, the heading and the navigation area. The list items are children of the `ul`, so I apply Flexbox to the `ul` to put the links in a row.
+
+**How it works** — A **flex container** is an element with `display: flex`. Its direct children become **flex items**. The browser uses the HTML tree for this layout. The React component named `Navigation` contributes a `nav` element to that tree.
+
+**Project example** — `src/components/Header/Header.css` already uses two flex containers. The `.header` rule separates the brand and navigation. The `.header nav ul` rule puts the list items in a row with a 32-pixel gap.
+
+```text
+header.header         Flexbox here arranges h1 and nav
+├── h1                Hariprabodham Pharma
+└── nav
+    └── ul            Flexbox here arranges the four list items
+        ├── li → a    Home
+        ├── li → a    Shop
+        ├── li → a    About
+        └── li → a    Contact
+```
+
+**Common mistake** — Adjusting the header’s `gap` to change the space between links. Each gap belongs to its own flex container. Find the immediate parent of the items you want to space.
+
+**Try it in the browser:** Inspect the `ul` in DevTools. Toggle `display: flex` on it and watch the list change. With the default row direction, the four items sit side by side. The brand stays in place.
+
+## Q8. Why use inline styling when we already have external CSS?
+
+**Interview answer**
+
+> I use external CSS for static styling, such as padding, typography and alignment. I use dynamic styling when CSS values depend on component props or application data.
+
+**How it works** — Props are values a parent passes to a component. React’s `style` prop lets me apply a value directly to an element and update it when the data changes.
+
+**Project example** — `AnnouncementBar.css` sets the padding, font size and text alignment. In `AnnouncementBar.tsx`, the `backgroundColor` and `textColor` props control the colors through inline styles. If the parent leaves either color out, the component uses a CSS variable as a fallback.
+
+## Q9. Why declare `isMenuOpen` in `Header.tsx` instead of `Navigation.tsx` if we want to show and hide the navigation?
+
+**Interview answer**
+
+> I keep the menu state in Header because both the hamburger button and Navigation need it. Header is their closest common parent, so it can manage the state and pass it to Navigation through props. That gives both parts of the menu a single source of truth.
+
+**Why Header owns the state**
+
+```text
+Header (owns isMenuOpen)
+├── Brand name
+├── Navigation
+├── HeaderAction
+└── Menu toggle button
+```
+
+Two parts of the mobile header need the same answer to “Is the menu open?”
+
+- The **toggle button** uses `isMenuOpen` to show the Menu or X icon and to tell screen readers whether the menu is expanded.
+- **Navigation** can receive `isMenuOpen` as a prop to decide whether to show or hide its links on mobile.
+
+Moving shared state to the closest common parent is called **lifting state up**. Keeping one value in `Header` prevents the button from showing a close icon while a separate value in `Navigation` keeps the links hidden.
+
+## Q10. Does Flexbox `order` change the DOM or the Tab sequence?
+
+**Interview answer**
+
+> Flexbox `order` changes the visual arrangement of items. The DOM stays the same. By default, Tab follows the order of focusable elements in the DOM.
+
+**Project example** — In the original mobile header, `Header.tsx` rendered `Navigation` before `HeaderAction`. At 768px and below, `order: 1` in `Header.css` put the open links below the action buttons. The brand heading is skipped because it isn't focusable by default.
+
+```text
+Visual order      Menu → Search → Account → Cart → Home → Shop → About → Contact
+Default Tab order Menu → Home → Shop → About → Contact → Search → Account → Cart
+```
+
+**Experiment** — After moving `HeaderAction` before `Navigation` in JSX, I tabbed through both layouts. The action buttons came before the links in both, even though the mobile layout looked unchanged. When I restored the original JSX, Tab reached the open menu links before the actions on mobile. This lets keyboard users reach Home without passing three unrelated buttons.
+
+**Common mistake** — Judging keyboard usability from the visual layout alone. Open the menu with Enter and check how many times you need to press Tab to reach Home. Use Shift+Tab to check the return path.
+
+## Q11. Which class changes when the mobile menu opens?
+
+**Interview answer** — I keep the `navigation` class on the menu and add `open` when it expands. This lets me target the menu separately from any other navigation inside the header.
+
+**Project example** — In `Navigation.tsx`, React chooses the classes from `isMenuOpen`. At widths up to 768px, these rules in `Header.css` determine visibility.
+
+| State | Classes on the element | Result |
+| --- | --- | --- |
+| Closed | `navigation` | The base rule hides the menu. |
+| Open | `navigation open` | Both rules match. The more specific `.header .navigation.open` rule shows it. |
+
+**Common mistake** — Assuming `.navigation` means the menu is open. It identifies the menu in both states. The broader `.header nav` selector also matches any future `nav` inside the header, even one that should stay visible.
+
+## Q12. Should `aria-controls` change when the menu opens?
+
+**Interview answer** — No. The button controls the same navigation element in both states. Its `aria-controls` value identifies that element by ID. The button's `aria-expanded` value tells users whether the menu is open.
+
+**Project example** — A customer using a screen reader needs to identify the icon button and know whether the menu is open. The header exposes three pieces of information to assistive technologies.
+
+| Button attribute | What it communicates | Project value |
+| --- | --- | --- |
+| `aria-label` | What the button does | Open Menu or Close Menu |
+| `aria-expanded` | Whether the menu is open | The current value of `isMenuOpen` |
+| `aria-controls` | Which element the button controls | `main-navigation`, the ID of the `nav` |
+
+**Bug we fixed** — The button referenced `main-navigation`, but the navigation ID was `main_navigation`. The menu still opened because React updated the state and CSS showed the links. The browser could not resolve the accessibility relationship because a hyphen and an underscore are different characters. Both values now use `main-navigation`.
+
+**Common mistake** — Giving the menu icon a CSS class named `aria-controls` does not establish an accessibility relationship. Inspect the button in both states and check that its `aria-controls` attribute matches the navigation's unique ID.
+
+## Q13. Why handle Escape on the header?
+
+**Interview answer** — I handle Escape on the header because keyboard events bubble from the focused element to its ancestors. One handler can receive the event from the toggle or a navigation link.
+
+**Project example** — The hamburger and X are icons inside the same button. When focus moves to Shop, the button is outside the event path. The header is still on that path.
+
+```text
+Focus on toggle    button → header
+Focus on Shop      link → li → ul → nav → header
+```
+
+**Common mistake** — Passing a key name as a string to `onKeyDown` causes TypeScript error TS2322. React expects a function. Inside it, check whether `event.key` is `Escape` and the menu is open before closing it. Other keys, including Tab, should keep their usual behavior.
+
+## Q14. When should I pass a handler directly or use an arrow function in JSX?
+
+**Interview answer** — I pass an existing function directly when it already does what I need with the event React supplies. I use an inline arrow when I want to pass a different value or run a short action after the event.
+
+**Hint** — Ask yourself, “What will React pass in, and what does my function expect?” The same rule applies in JavaScript and TypeScript. A named handler can itself be an arrow function.
+
+| Example from the project | What happens when the event fires |
+| --- | --- |
+| `onKeyDown={handleKeyDown}` in `Header.tsx` | React passes the keyboard event to the handler. It reads `event.key`. |
+| `onClick={() => setIsVisible(false)}` in `AnnouncementBar.tsx` | The arrow ignores the click event and passes `false` to the state setter. |
+| `onClick={() => setIsMenuOpen((prev) => !prev)}` in `Header.tsx` | The outer arrow handles the click. React calls the inner arrow with the previous menu state to calculate the next one. |
+
+**TypeScript hint** — In `Header.tsx`, `React.KeyboardEvent<HTMLElement>` describes the keyboard event handled on the header. The event carries details such as the key pressed. The boolean describes whether the menu is open. For an inline handler, TypeScript can infer the event type from the JSX attribute. Hover over `onKeyDown` in your editor to see the expected type.
+
+**Common mistakes**
+
+- `onKeyDown={() => handleKeyDown(e)}` refers to an undeclared `e`. The empty parentheses declare no parameter. If you only need to forward the event, pass the handler directly.
+- `onClick={setIsVisible(false)}` calls the setter during rendering. Pass a function so React can call it after the click.
+
+## Q15. Why initialize a DOM ref with `null`?
+
+**Interview answer** — I start the ref with `null` because React hasn't attached the button to the ref during the first render. Once React mounts the button, it stores the DOM element in `ref.current`. When React removes the button, it resets `ref.current` to `null`.
+
+| Hook | Purpose |
+| --- | --- |
+| `useState` | Manage data that affects rendering |
+| `useRef` | Access a DOM element directly |
+
+**Project example** — In `Header.tsx`, `isMenuOpen` determines which icon React renders. The button stays mounted while the icon changes. A ref to that button lets us return keyboard focus after Escape. Changing a ref's current value does not trigger a render.
+
+**TypeScript hint** — Use `HTMLButtonElement` as the type argument in angle brackets after `useRef`. Pass `null` as the initial value in parentheses. The type describes the element, and the value means no element is attached yet.
+
+**Common mistake** — Attaching the ref to the Menu icon gives you an SVG element that disappears when the X icon replaces it. Attach the ref to the button that receives keyboard focus.
 
 ## Quick recall
 
