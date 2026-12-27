@@ -48,3 +48,19 @@ const name : string = "Vaibhav";
 ```
 
 **How to read it** — `Product[]` describes an array of products, and `[]` creates an empty array. In the second example, `string` is the type and `"Vaibhav"` is the value.
+
+## Q5. Why does ProductCard use `import type` for Product?
+
+**Interview answer** — I use `import type` when I only need a name for type checking. TypeScript removes that import from the JavaScript. The `Product` interface describes the shape of a product, while the `products` array supplies the actual data.
+
+**Project example** — In `src/components/ProductCard/ProductCard.tsx`, the card uses this import to describe its `product` prop.
+
+```typescript
+import type { Product } from "../../types/product";
+```
+
+- `import type` tells TypeScript that this import is only for types.
+- `{ Product }` selects the named interface exported from `product.ts`.
+- `../../` goes up from the `ProductCard` folder through `components` to `src`. From there, `types/product` points to the interface file.
+
+**Common mistake** — Our `tsconfig.app.json` enables `verbatimModuleSyntax`. Importing the interface as a regular value caused TS1484. Use regular imports for the `products` array you iterate over and the `ProductCard` component you render, because both are needed at runtime.

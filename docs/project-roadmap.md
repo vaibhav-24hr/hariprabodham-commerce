@@ -8,7 +8,7 @@ Build a storefront where customers can discover supplements, review product deta
 | --- | --- | --- |
 | Frontend foundation | Implemented | Vite, ESLint, shared CSS variables, desktop header, typed navigation and configurable announcement bar |
 | Responsive navigation | Deployed | Customers can open, use and close the menu by keyboard or touch across screen sizes |
-| Homepage | Starting | Introduce the storefront and guide customers to featured products |
+| Homepage | In review | Introduce the storefront and guide customers to featured products |
 | Product browsing | Planned next | Shop and product detail pages with loading, empty and error states |
 | Catalog API | Planned | Django models, PostgreSQL migrations, validated responses and a React client using the API |
 | Shopping flow | Planned | Working search, accounts, cart, checkout and order history with server-side validation and authorization |
@@ -42,6 +42,12 @@ Document request and response shapes, status codes, errors and authentication be
 Introduce Docker, GitHub Actions, Redis, Celery or AWS when reproducibility, automation, performance or hosting needs justify them. No paid services are assumed.
 
 ## Development journal
+
+### Homepage — local review
+
+- **Implemented** — The Hero and four featured cards use sample data. The developer wrote the product components and the agent styled the responsive grid.
+- **Verification** — A stray JSX expression passed an unsupported prop to `ProductCard`. After the developer removed it, lint and the production build passed. Rendering checks confirmed four cards and a disabled Omega-3 button. The browser preview timed out, so mobile and desktop visual checks remain open.
+- **Planned** — [Lift cart state to App](react-fundamentals.md#q17-where-should-cart-state-live-when-product-cards-add-items-and-the-header-shows-the-total). Enabled product buttons still need click handlers.
 
 ### Responsive header — deployed
 
