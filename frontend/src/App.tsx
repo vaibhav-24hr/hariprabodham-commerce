@@ -1,5 +1,7 @@
 import { AnnouncementBar } from "./components/AnnouncementBar/AnnouncementBar";
 import Header from "./components/Header/Header";
+import { Hero } from "./components/Hero/Hero";
+import { FeaturedProducts } from "./components/ProductCard/FeaturedProducts";
 
 function App() {
   return (
@@ -10,6 +12,8 @@ function App() {
         message="Free Shipping on the way."
       />
       <Header />
+      <Hero />
+      <FeaturedProducts />
     </>
   );
 }

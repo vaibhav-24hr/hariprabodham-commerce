@@ -28,7 +28,8 @@ Hariprabodham Pharma is the storefront brand. Cloudflare Pages serves the fronte
 - Check the branch, working tree, relevant docs and actual diff before advising. Read available files directly. Preserve local changes.
 - Separate defects from optional improvements. Cite files and lines. Check correctness, types, maintainability, duplication, accessibility, security, performance and edge cases. Prefer simple designs.
 - When appropriate, run `npm --prefix frontend run lint` and `npm --prefix frontend run build` from the root. Test UI changes in a browser when available. Distinguish verified results from assumptions. Respect read-only scope.
-- Use feature branches and conventional commits. Review diffs before committing. Never commit, push, merge, deploy or discard changes without explicit permission.
+- **Only the developer pushes to GitHub.** Never push or publish repository changes on the developer's behalf, even for a one-word edit. Provide commands for the developer to run and verify the result when asked.
+- Use feature branches and conventional commits. Review diffs before committing. Never commit, merge, deploy or discard changes without explicit permission.
 - Prefer free local tools. Require explicit approval for spending, paid infrastructure or billing changes. Never expose secrets or record private details.
 
 ## Interviews and documentation

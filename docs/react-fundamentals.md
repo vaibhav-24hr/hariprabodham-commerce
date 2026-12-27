@@ -139,6 +139,8 @@ Next render   -> read that array -> map each item to a list entry again
 
 **Common mistake** — Assuming this prevents React from rendering again. It only lets us reuse the array. For four links, the main benefit is making it clear which data stays fixed. The `NavigationItem` interface describes the data for TypeScript and disappears when the code becomes JavaScript.
 
+**Product card example** — A static array declared above a component in the same file also survives re-renders. A separate `src/data/products.ts` file gives the homepage and shop a shared source of sample data. Declaring the array inside the component function would create a new array each time the function runs.
+
 ## Q7. Why are my links still vertical after I apply Flexbox to the header?
 
 **Interview answer**
@@ -289,6 +291,34 @@ Focus on Shop      link → li → ul → nav → header
 **TypeScript hint** — Use `HTMLButtonElement` as the type argument in angle brackets after `useRef`. Pass `null` as the initial value in parentheses. The type describes the element, and the value means no element is attached yet.
 
 **Common mistake** — Attaching the ref to the Menu icon gives you an SVG element that disappears when the X icon replaces it. Attach the ref to the button that receives keyboard focus.
+
+## Q16. Should ProductCard receive one product or the whole list?
+
+**Interview answer** — I pass one product as a prop because the card displays one item. The parent chooses which products to show and maps them to cards. That lets me reuse the same card on the homepage and in search results.
+
+**Project example** — The parent can use each product's ID as the React key. Our `ProductCardProps` type groups the six fields under a single prop named `product`. When the component parameter is named `props`, the name is available at `props.product.name`. If I destructure the `product` prop, I can read `product.name`.
+
+```text
+FeaturedProducts → maps the products array
+  ├─ ProductCard → Vitamin C
+  ├─ ProductCard → Vitamin D3
+  ├─ ProductCard → Omega-3
+  └─ ProductCard → Magnesium
+```
+
+**Where does `.map()` belong?** Use it in the component responsible for displaying that list. A single featured product needs no loop. If a card later shows a list of ingredients, the card can map those ingredients itself.
+
+**Common mistake** — Importing the full catalog inside the card makes every instance display the same list. Test the card with one product first. It should return one card even when the catalog contains four products.
+
+## Q17. Where should cart state live when product cards add items and the header shows the total?
+
+**Interview answer** — I would lift cart state to `App`, the closest common parent of `Header` and `FeaturedProducts`. I would pass the total quantity to the header and an add-to-cart callback through `FeaturedProducts` to each card.
+
+**Why** — The header is a sibling of `FeaturedProducts`. Keeping the cart in their shared parent lets both use the same source of truth.
+
+**Project example** — Store one entry per product ID with a quantity. Adding Vitamin C twice and Magnesium once gives two entries and three units. Derive the header count by summing quantities.
+
+**Common mistakes** — Counting array entries gives two in this example. Keeping a separate count in state risks it drifting out of sync. Adding to the cart should leave `inStock` unchanged. The backend will check and deduct stock when it accepts an order.
 
 ## Quick recall
 
