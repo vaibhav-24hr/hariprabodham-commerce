@@ -4,7 +4,11 @@ import Navigation from "./Navigation";
 import { useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
-export default function Header() {
+type HeaderProps = {
+  totalQuantity: number;
+  handleOpenCart: () => void;
+};
+export default function Header(props: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -30,7 +34,10 @@ export default function Header() {
       </button>
       <h1>Hariprabodham Pharma</h1>
       <Navigation isMenuOpen={isMenuOpen} />
-      <HeaderAction />
+      <HeaderAction
+        totalQuantity={props.totalQuantity}
+        handleOpenCart={props.handleOpenCart}
+      />
     </header>
   );
 }

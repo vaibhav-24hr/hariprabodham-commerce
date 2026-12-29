@@ -1,5 +1,11 @@
 import { Search, User, ShoppingCart } from "lucide-react";
-export function HeaderAction() {
+
+type HeaderActionProps = {
+  totalQuantity: number;
+  handleOpenCart: () => void;
+};
+
+export function HeaderAction(props: HeaderActionProps) {
   return (
     <div className="header-action">
       <button type="button" aria-label="Search products">
@@ -8,8 +14,13 @@ export function HeaderAction() {
       <button type="button" aria-label="User Profile">
         <User size={22} strokeWidth={1.8} />
       </button>
-      <button type="button" aria-label="Your Cart">
+      <button
+        onClick={props.handleOpenCart}
+        type="button"
+        aria-label={`Your Cart ${props.totalQuantity}`}
+      >
         <ShoppingCart size={22} strokeWidth={1.8} />
+        <span hidden={props.totalQuantity === 0}>{props.totalQuantity}</span>
       </button>
     </div>
   );

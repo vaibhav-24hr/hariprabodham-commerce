@@ -4,10 +4,14 @@ import Header from "./components/Header/Header";
 import { Hero } from "./components/Hero/Hero";
 import { FeaturedProducts } from "./components/ProductCard/FeaturedProducts";
 import type { CartItem } from "../src/types/cart";
+import { Cart } from "./components/Cart/Cart";
 
 function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  console.log(cartItems);
+  // To sum total quantity in cart to display
+  const totalQuantity = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  // To render Cart COmponent when click no cart
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   function handleAddToCart(productId: number) {
     const existingItem = cartItems.find((e) => e.productId === productId);
@@ -24,7 +28,14 @@ function App() {
 
       setCartItems(updatedCart);
     }
-    console.log(existingItem);
+  }
+
+  function handleOpenCart() {
+    setIsCartOpen(true);
+  }
+
+  function handleCloseCart() {
+    setIsCartOpen(false);
   }
 
   return (
@@ -34,9 +45,12 @@ function App() {
         textColor="#ffffff"
         message="Free Shipping on the way."
       />
-      <Header />
+      <Header handleOpenCart={handleOpenCart} totalQuantity={totalQuantity} />
       <Hero />
       <FeaturedProducts handleAddToCart={handleAddToCart} />
+      {isCartOpen && (
+        <Cart handleCloseCart={handleCloseCart} cartItems={cartItems} />
+      )}
     </>
   );
 }
