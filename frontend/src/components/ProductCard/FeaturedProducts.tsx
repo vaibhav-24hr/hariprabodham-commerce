@@ -1,12 +1,20 @@
 import { products } from "../../data/products";
 import { ProductCard } from "./ProductCard";
 
-export function FeaturedProducts() {
+type FeaturedProductsProps = {
+  handleAddToCart: (productId: number) => void;
+};
+
+export function FeaturedProducts(props: FeaturedProductsProps) {
   return (
     <div className="productcard-container">
       <h2>Featured Products.</h2>
       {products.map((item) => (
-        <ProductCard product={item} key={item.id} />
+        <ProductCard
+          handleAddToCart={props.handleAddToCart}
+          product={item}
+          key={item.id}
+        />
       ))}
     </div>
   );
