@@ -8,9 +8,13 @@ type CartProps = {
 };
 
 export function Cart(props: CartProps) {
-  const shoppingCart = props.cartItems.map((item) =>
-    products.find((product) => product.id === item.productId),
-  );
+  const shoppingCart = props.cartItems.map((item) => {
+    const product = products.find((product) => product.id === item.productId);
+    if (product === undefined) {
+      return null;
+    }
+    return { ...product, quantity: item.quantity };
+  });
 
   console.log(shoppingCart);
   return (
