@@ -64,3 +64,35 @@ import type { Product } from "../../types/product";
 - `../../` goes up from the `ProductCard` folder through `components` to `src`. From there, `types/product` points to the interface file.
 
 **Common mistake** — Our `tsconfig.app.json` enables `verbatimModuleSyntax`. Importing the interface as a regular value caused TS1484. Use regular imports for the `products` array you iterate over and the `ProductCard` component you render, because both are needed at runtime.
+
+## Q6. What is the difference between `CartItem` and `CartItem[]`?
+
+**Interview answer** — The `CartItem` interface describes one object with a product ID and a quantity. `CartItem[]` describes an array containing zero or more of those objects.
+
+**Project example** — In `App.tsx`, read `useState<CartItem[]>([])` in two parts. The type argument `<CartItem[]>` tells TypeScript what the state can hold. The value `[]` inside the parentheses starts the cart empty. Two bottles of Vitamin C belong in one entry with quantity 2.
+
+**Common mistake** — The interface name refers to a type declared in `cart.ts`. A file can declare several types. Without the type argument, TypeScript inferred `never[]` from our empty initial array. Hover over `cartItems` to verify its type.
+
+## Q7. Where does the product ID come from when the cart lookup finds nothing?
+
+**Interview answer** — The clicked card passes its product ID to the handler. The handler still has that parameter even when `.find()` returns `undefined`. I use it to create a cart entry with quantity 1.
+
+**Project example** — Clicking Magnesium passes ID 4. The first click should add one object with product ID 4 and quantity 1. The lookup describes the cart before the addition.
+
+**Common mistake** — Appending the number 4 by itself causes TS2322. Every element of `CartItem[]` needs both fields. Spreading the existing array only copies its entries.
+
+## Q8. Do I need to repeat the property types when I call a state setter?
+
+**Interview answer** — No. TypeScript knows the state type from the `useState` call. When I call the setter, I supply values. TypeScript checks that the new state matches the expected type.
+
+**Project example** — In `App.tsx`, `useState<CartItem[]>([])` tells TypeScript that every entry must satisfy the `CartItem` interface. The interface in `types/cart.ts` declares two numeric properties. Our cart stores just those two values. The catalog supplies the full [product details](react-fundamentals.md#q18-why-store-a-product-id-and-quantity-in-the-cart).
+
+| Where the colon appears | What it means |
+| --- | --- |
+| `productId: number` in the interface | The property must hold a number. |
+| `productId: productId` in the new object | The left side names the property. The right side reads the handler parameter. |
+| `quantity: 1` in the new object | The first addition sets the quantity to one. |
+
+See [JavaScript Q2](javascript.md#q2-when-does-an-object-property-need-an-explicit-key) for when you can use shorthand and why `item.quantity` needs a property name in both languages.
+
+**Common mistake** — A type annotation does not create an object or fill in missing values. The handler creates the cart item. A parameter belongs to a function, and a property belongs to an object.

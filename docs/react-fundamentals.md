@@ -318,7 +318,91 @@ FeaturedProducts → maps the products array
 
 **Project example** — Store one entry per product ID with a quantity. Adding Vitamin C twice and Magnesium once gives two entries and three units. Derive the header count by summing quantities.
 
-**Common mistakes** — Counting array entries gives two in this example. Keeping a separate count in state risks it drifting out of sync. Adding to the cart should leave `inStock` unchanged. The backend will check and deduct stock when it accepts an order.
+**Common mistakes** — Counting array entries gives two in this example. See [Q21](#q21-should-totalquantity-have-its-own-state) for how to calculate the badge count. Adding to the cart should leave `inStock` unchanged. The backend will check and deduct stock when it accepts an order.
+
+## Q18. Why store a product ID and quantity in the cart?
+
+**Interview answer** — I store the product ID and quantity because the catalog already holds the product details. Looking up the product by ID avoids duplicate data and keeps the displayed price consistent with the loaded catalog.
+
+**Project example** — Product ID 1 identifies Vitamin C. For two bottles, the cart stores ID 1 and quantity 2. The catalog supplies the unit price of 1,299 cents, so the subtotal is $25.98.
+
+**Database connection** — One cart can contain many products. A typical `cart_items` row holds two foreign keys, `cart_id` and `product_id`, plus the quantity.
+
+**Common mistake** — TypeScript checks that the ID is a number. It cannot guarantee that the product exists. Handle a missing lookup and let the server verify the price and stock at checkout.
+
+## Q19. How should Add to Cart handle a new or existing product?
+
+**Interview answer** — I check the previous cart for a matching product ID. If I find it, I increase its quantity by one. Otherwise, I add a new entry with quantity 1. Both paths return a new array.
+
+**Why** — A functional state updater receives the latest pending cart. A single `.find()` check works even when the cart is empty because it returns `undefined` when there is no match.
+
+**Project example** — Adding Vitamin C twice should leave one entry with quantity 2. Adding Magnesium next should leave that entry unchanged and add a second entry with quantity 1.
+
+**Common mistake** — Array spread copies the item references. It neither checks for duplicate IDs nor copies the objects themselves. Create a new object for the entry whose quantity changes.
+
+## Q20. Why avoid incrementing a cart item's quantity directly in React state?
+
+**Interview answer** — I treat state as a snapshot. Changing an item directly also changes what earlier renders see through that reference. If I pass the same array back to React, it can skip rendering. I return a new array and a new object for the changed item.
+
+**Project example** — After adding Vitamin C a second time, the previous cart should still show quantity 1 and the next cart should show quantity 2. Both carts can share the unchanged Magnesium object.
+
+**Common mistake** — Mutating one item does not remove its neighbors. Losing other products is a separate bug that happens when the replacement array omits them. See Q19 for the two update paths.
+
+## Q21. Should `totalQuantity` have its own state?
+
+**Interview answer** — I keep `cartItems` as the single source of truth. The badge count is a derived value, so I calculate it from the quantities each time `App` renders. A separate state variable would require every cart operation to keep two values in sync.
+
+**How it works** — Inside `App`, place the calculation after the cart state declaration, outside the click handler. When React renders `App` again, the calculation runs with the current cart. Start the running total at zero so an empty cart also works.
+
+**Project example** — Three bottles of Vitamin C and two of Magnesium give a badge count of five. Removing Magnesium leaves three. If a removal handler only updated the cart, a separately stored count could still show five.
+
+**Common mistake** — A local calculation does not trigger a render. Updating the cart state triggers the render that recalculates the total.
+
+### How does `.reduce()` calculate the badge count?
+
+The accumulator is the running total. For each cart item, the callback adds its quantity and returns the next total. Starting at zero gives an empty cart a count of zero.
+
+| Item quantity | Running total before | Running total after |
+| --- | --- | --- |
+| 2 | 0 | 2 |
+| 5 | 2 | 7 |
+| 3 | 7 | 10 |
+
+### How do I choose between cartItems.length and totalQuantity?
+
+**Interview answer** — I use `cartItems.length` to check whether the cart has any entries. I use `totalQuantity` for the badge because it counts every unit. With quantities of 2, 3 and 5, there are three entries and ten units.
+
+**Debugging tip** — The array has a length. Each entry has a quantity. Reading `quantity` from the array can leave the empty message visible even after a product is added. If the reducer callback uses braces, remember to return the new total.
+
+## Q22. How does HTML `hidden` differ from conditional rendering in React?
+
+**Interview answer** — The `hidden` attribute keeps the element in the browser's DOM while hiding it from view. With a boolean condition and `&&`, React renders the element only when the condition is true. If the condition becomes false, React removes the element from the DOM.
+
+**Project example** — In `HeaderAction.tsx`, inspect the badge in the browser's Elements panel with an empty cart. Its `span` contains 0 and has the `hidden` attribute. After adding one item, the attribute disappears and the badge shows 1. With conditional rendering, the empty cart would have no badge `span`.
+
+**Common mistake** — Using the quantity itself as the left side of `&&` can display a stray 0. JavaScript returns the number 0, which React renders. Compare the quantity with zero first to produce a boolean.
+
+## Q23. Can HeaderAction own the cart's open state?
+
+**Interview answer** — Yes, if `HeaderAction` renders the cart and handles all the ways to open it. If `App` renders `Header` and `Cart` as siblings, I would keep `isCartOpen` in `App`, their closest common parent.
+
+**Project example** — In the proposed sibling layout, `App` passes an open callback through `Header` to the cart button in `HeaderAction`. It passes a close callback to `Cart`. Both callbacks update the same boolean.
+
+## Q24. Why keep cart visibility separate from the cart items?
+
+**Interview answer** — `isCartOpen` controls whether the panel is visible. `cartItems` records the products and quantities the customer selected. Either can change independently. The header count comes from the items, so it stays accurate when the panel closes.
+
+**Project example** — A customer can open an empty cart. After adding two bottles, they can close the panel and still see 2 on the badge. Keeping the items in `App` preserves them when React removes `Cart` from the page.
+
+**Common mistake** — Passing a state setter and passing an open callback are different choices. The setter takes a new value or an updater. An open callback can take no arguments and set the value to true. Neither needs to return a boolean.
+
+## Q25. How can the cart display product details using only an ID and quantity?
+
+**Interview answer** — I use `.map()` on the cart entries to render one row per product. For each entry, I use `.find()` on the catalog to match the product's `id` to the entry's `productId`. The catalog supplies the name, image and price. The cart supplies the quantity.
+
+**Project example** — An entry for product 4 with quantity 2 should display one row for Magnesium, priced at $18.99 each, with quantity 2.
+
+**Common mistakes** — `.filter()` returns an array even when only one product matches. `.find()` returns the first match or `undefined`. If the catalog no longer contains the product, show an unavailable message before trying to read its details.
 
 ## Quick recall
 
