@@ -1,22 +1,23 @@
-import { X } from "lucide-react";
+import { X, Plus, Minus } from "lucide-react";
 import type { CartItem } from "../../types/cart";
 import { products } from "../../data/products";
 
 type CartProps = {
   handleCloseCart: () => void;
   cartItems: CartItem[];
+  handleAddToCart: (productId: number) => void;
+  handleDecreaseToCart: (productId: number) => void;
 };
 
 export function Cart(props: CartProps) {
   const shoppingCart = props.cartItems.map((item) => {
     const product = products.find((product) => product.id === item.productId);
     if (product === undefined) {
-      return null;
+      return { id: item.productId, unavailable: true };
     }
     return { ...product, quantity: item.quantity };
   });
 
-  console.log(shoppingCart);
   return (
     <>
       <h1>Shopping Cart </h1>
@@ -24,6 +25,37 @@ export function Cart(props: CartProps) {
         <X>Close Cart</X>
       </button>
       <span hidden={props.cartItems.length !== 0}>Your Cart is Empty</span>
+      {shoppingCart.map((item) => {
+        if ("unavailable" in item) {
+          return (
+            <div key={item.id}>
+              <span>This product is no longer available</span>
+            </div>
+          );
+        } else {
+          return (
+            <div key={item.id}>
+              <span>{item?.name}</span>
+              <span>${(item?.priceInCents / 100).toFixed(2)}</span>
+              <button
+                disabled={item?.quantity <= 1}
+                aria-label={`decrease-qty-${item?.name}`}
+                onClick={() => props.handleDecreaseToCart(item?.id)}
+              >
+                <Minus></Minus>
+              </button>
+              <span aria-label="quantity">Qty {item?.quantity}</span>
+              <button
+                disabled={item?.inStock === false}
+                aria-label={`increase-qty-${item?.name}`}
+                onClick={() => props.handleAddToCart(item?.id)}
+              >
+                <Plus></Plus>
+              </button>
+            </div>
+          );
+        }
+      })}
     </>
   );
 }

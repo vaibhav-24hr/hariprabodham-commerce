@@ -30,6 +30,25 @@ function App() {
     }
   }
 
+  function handleDecreaseToCart(productId: number) {
+    const existingItem = cartItems.find((e) => e.productId === productId);
+
+    if (existingItem === undefined) {
+      // setCartItems([...cartItems, { productId: productId, quantity: 1 }]);
+      return;
+    } else {
+      if (productId === existingItem.productId && existingItem.quantity > 1) {
+        const updatedCart = cartItems.map((item) =>
+          item.productId === productId
+            ? { ...item, quantity: item.quantity - 1 }
+            : item,
+        );
+
+        setCartItems(updatedCart);
+      }
+    }
+  }
+
   function handleOpenCart() {
     setIsCartOpen(true);
   }
@@ -49,7 +68,12 @@ function App() {
       <Hero />
       <FeaturedProducts handleAddToCart={handleAddToCart} />
       {isCartOpen && (
-        <Cart handleCloseCart={handleCloseCart} cartItems={cartItems} />
+        <Cart
+          handleCloseCart={handleCloseCart}
+          cartItems={cartItems}
+          handleAddToCart={handleAddToCart}
+          handleDecreaseToCart={handleDecreaseToCart}
+        />
       )}
     </>
   );
