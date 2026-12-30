@@ -13,6 +13,7 @@ function App() {
   // To render Cart COmponent when click no cart
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  // Increase quantity from Cart
   function handleAddToCart(productId: number) {
     const existingItem = cartItems.find((e) => e.productId === productId);
 
@@ -25,16 +26,15 @@ function App() {
           ? { ...item, quantity: item.quantity + 1 }
           : item,
       );
-
       setCartItems(updatedCart);
     }
   }
 
+  // Decrease quantity from Cart
   function handleDecreaseToCart(productId: number) {
     const existingItem = cartItems.find((e) => e.productId === productId);
 
     if (existingItem === undefined) {
-      // setCartItems([...cartItems, { productId: productId, quantity: 1 }]);
       return;
     } else {
       if (productId === existingItem.productId && existingItem.quantity > 1) {
@@ -47,6 +47,14 @@ function App() {
         setCartItems(updatedCart);
       }
     }
+  }
+
+  // Remove entire Product from Cart
+  function handleRemoveFromCart(productId: number) {
+    const updatedCart = cartItems.filter(
+      (item) => productId !== item.productId,
+    );
+    setCartItems(updatedCart);
   }
 
   function handleOpenCart() {
@@ -73,6 +81,7 @@ function App() {
           cartItems={cartItems}
           handleAddToCart={handleAddToCart}
           handleDecreaseToCart={handleDecreaseToCart}
+          handleRemoveFromCart={handleRemoveFromCart}
         />
       )}
     </>

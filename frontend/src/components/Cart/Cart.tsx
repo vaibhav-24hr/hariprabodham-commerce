@@ -7,6 +7,7 @@ type CartProps = {
   cartItems: CartItem[];
   handleAddToCart: (productId: number) => void;
   handleDecreaseToCart: (productId: number) => void;
+  handleRemoveFromCart: (productId: number) => void;
 };
 
 export function Cart(props: CartProps) {
@@ -51,6 +52,9 @@ export function Cart(props: CartProps) {
                 onClick={() => props.handleAddToCart(item?.id)}
               >
                 <Plus></Plus>
+              </button>
+              <button onClick={() => props.handleRemoveFromCart(item.id)}>
+                Remove
               </button>
             </div>
           );
