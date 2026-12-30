@@ -8,6 +8,7 @@ type CartProps = {
   handleAddToCart: (productId: number) => void;
   handleDecreaseToCart: (productId: number) => void;
   handleRemoveFromCart: (productId: number) => void;
+  clearCart: () => void;
 };
 
 export function Cart(props: CartProps) {
@@ -38,6 +39,9 @@ export function Cart(props: CartProps) {
         if ("unavailable" in item) {
           return (
             <div key={item.id}>
+              <button onClick={() => props.handleRemoveFromCart(item.id)}>
+                Remove from Cart
+              </button>
               <span>This product is no longer available</span>
             </div>
           );
@@ -69,6 +73,13 @@ export function Cart(props: CartProps) {
         }
       })}
       <span>Total price: ${(subtotalInCents / 100).toFixed(2)}</span>
+      <button
+        aria-label="clear-cart"
+        disabled={shoppingCart.length === 0}
+        onClick={props.clearCart}
+      >
+        Clear Cart
+      </button>
     </>
   );
 }

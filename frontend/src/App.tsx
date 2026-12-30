@@ -57,6 +57,10 @@ function App() {
     setCartItems(updatedCart);
   }
 
+  function clearCart() {
+    setCartItems([]);
+  }
+
   function handleOpenCart() {
     setIsCartOpen(true);
   }
@@ -82,6 +86,7 @@ function App() {
           handleAddToCart={handleAddToCart}
           handleDecreaseToCart={handleDecreaseToCart}
           handleRemoveFromCart={handleRemoveFromCart}
+          clearCart={clearCart}
         />
       )}
     </>
