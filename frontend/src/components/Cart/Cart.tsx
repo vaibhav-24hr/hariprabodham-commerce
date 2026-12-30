@@ -19,6 +19,14 @@ export function Cart(props: CartProps) {
     return { ...product, quantity: item.quantity };
   });
 
+  const subtotalInCents = shoppingCart.reduce((acc, item) => {
+    if ("unavailable" in item) {
+      return acc;
+    } else {
+      return acc + item.quantity * item.priceInCents;
+    }
+  }, 0);
+
   return (
     <>
       <h1>Shopping Cart </h1>
@@ -60,6 +68,7 @@ export function Cart(props: CartProps) {
           );
         }
       })}
+      <span>Total price: ${(subtotalInCents / 100).toFixed(2)}</span>
     </>
   );
 }
