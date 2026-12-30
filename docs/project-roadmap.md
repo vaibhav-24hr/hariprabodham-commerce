@@ -18,7 +18,7 @@ Test each milestone as it is built. The frontend uses Cloudflare Pages. Backend 
 
 ### Current focus on `feature/shopping-cart`
 
-Render the matched product details and quantities in `Cart`. Handle missing products and verify that adding the same product twice increases its quantity and the header count.
+Keep the cart across page refreshes with browser storage. Start by deciding which data to save.
 
 ### Responsive header regression checklist
 
@@ -58,7 +58,24 @@ Introduce Docker, GitHub Actions, Redis, Celery or AWS when reproducibility, aut
 - **Cart panel** — The developer [separated visibility from cart contents](react-fundamentals.md#q24-why-keep-cart-visibility-separate-from-the-cart-items) in `App`. Passing open and close callbacks fixed the setter type mismatch. Both buttons have click handlers, and `App` conditionally renders `Cart`.
 - **Empty cart** — The developer corrected the prop type to `CartItem[]` and checked the array length. The agent verified the rendered message was visible for zero entries and hidden for one and three entries. Lint and the production build passed.
 - **Product lookup** — [Commit `ce5a48f`](important-commits.md#ce5a48f--cart-visibility-quantity-badge-and-product-lookup) connects cart entries to the catalog. The agent verified matches for IDs 4 and 1 and an undefined result for ID 999. Next, keep each entry's quantity alongside its product when rendering the cart.
-- **Cart quantities** — An earlier lookup [returned `undefined` for valid products](javascript.md#q1-what-is-the-difference-between-null-and-undefined). The developer fixed the callback by returning a copy of each matched product with an [explicit quantity property](javascript.md#q2-when-does-an-object-property-need-an-explicit-key). Component checks confirmed an empty array for an empty cart, Vitamin C × 2, Magnesium × 3 and `null` for missing ID 999. The catalog stayed unchanged. Lint and the build passed. The cart still logs the result while product rows await rendering.
+- **Cart quantities** — An earlier lookup [returned `undefined` for valid products](javascript.md#q1-what-is-the-difference-between-null-and-undefined). The developer fixed the callback by returning a copy of each matched product with an [explicit quantity property](javascript.md#q2-when-does-an-object-property-need-an-explicit-key). Component checks confirmed an empty array for an empty cart, Vitamin C × 2, Magnesium × 3 and `null` for missing ID 999. The catalog stayed unchanged.
+- **Cart rows** — The developer added [stable product keys](react-fundamentals.md#q26-why-does-react-need-a-stable-key-for-each-cart-row) and formatted unit prices. The agent verified the rendered names, prices and quantities without a missing-key warning. Lint and the build passed. With only ID 999, the cart showed neither a row nor an explanation because the original array still had one entry.
+
+- **Unavailable products** — The developer added a fallback to the [second mapping pass](react-fundamentals.md#q27-why-does-cart-use-map-twice). Rendering a mix of Magnesium and missing IDs 999 and 998 showed the product and both messages. React warned that the messages lacked keys. Lint and the production build passed.
+
+- **Increase quantity** — The developer [reused the add handler](code-reuse.md#one-cart-rule-two-buttons) in the cart. An isolated component test added Vitamin C and Magnesium from their cards, then invoked each row's + button. Only the selected quantity increased each time. The header count went from 2 to 3 to 4. Lint and the production build passed.
+- **Decrease quantity** — The developer added labels to both buttons and chose to [disable minus at the minimum quantity](code-reuse.md#when-should-the-minus-button-be-disabled). The first draft left minus enabled at 1 and called the add handler. The build caught a missing product ID lookup on a null value and a comparison between stock availability and quantity.
+
+- **Minimum quantity test** — The first [decrease handler](code-reuse.md#why-check-the-quantity-again-inside-the-handler) allowed 1 to become 0 and added missing IDs. The developer added an early return for missing entries and required a quantity above 1. Direct tests confirmed that 2 became 1, 1 stayed at 1 and ID 999 left the cart unchanged. A component test confirmed that pressing + and then − changed the badge from 2 to 3 and back to 2 without changing the other row. Lint and the production build passed.
+
+- **Remove product** — The developer replaced a nested map and filter with a single filter that keeps other product IDs. A component test verified that an unknown ID left the cart unchanged, removing two units reduced the badge from 3 to 1, and removing the last entry restored the empty message. Lint and the production build passed.
+
+- **Subtotal** — The developer calculated the [cart subtotal](react-fundamentals.md#q29-which-array-should-i-use-to-calculate-the-cart-subtotal) in [integer cents](javascript.md#q3-why-calculate-the-cart-subtotal-in-cents) and skipped missing products. Component tests confirmed that increasing, decreasing and removing items updated the amount. Moving the subtotal outside the product loop stopped it repeating for each row. Formatting it to two decimal places made ten bottles of Vitamin C display $129.90.
+- **Clear Cart** — The developer reset the cart array in App. The badge and subtotal update from that same array. Codex ran component checks with three units across two products. Clearing hid the badge, removed both rows and changed $44.97 to $0.00. Clearing again kept the cart empty. Adding Magnesium brought the subtotal to $18.99. Lint and the production build passed.
+
+- **Empty cart** — Component checks confirmed that Clear Cart was disabled on opening an empty cart, enabled after adding a product, disabled after clearing and enabled after adding again. Lint and the production build passed. A separate check with a missing product ID exposed a gap. The unavailable row had no Remove button.
+
+- **Unavailable products** — A component check caught a removal callback firing before any click. The developer moved it to the button so [rendering stays pure](react-fundamentals.md#q30-why-should-i-avoid-updating-state-during-rendering). Codex verified removal from a mixed cart, removal of the last item and removal of just the second of two unavailable items. In the mixed cart the badge dropped from five to three and the subtotal stayed at $44.97. Lint and the production build passed.
 
 ### Homepage — merged in PR #3
 

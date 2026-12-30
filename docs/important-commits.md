@@ -42,6 +42,14 @@ In `App.tsx`, `handleAddToCart` uses the result of `.find()` to choose between t
 
 In `Cart.tsx`, the map callback copies each matched product and adds the [quantity from the cart entry](javascript.md#q2-when-does-an-object-property-need-an-explicit-key). For a missing product it returns `null`. The result is logged for inspection. Rendering the rows is the next step.
 
+### [`45b9485`](https://github.com/vaibhav-24hr/hariprabodham-commerce/commit/45b94850726c816075a6a19234a5425b22281941) — Rendering cart rows and changing quantities
+
+**Question** — Which cart action can reuse an existing handler, and which needs a new rule?
+
+`Cart.tsx` renders one keyed row per cart entry and preserves the ID for unavailable products. The + button [reuses the product card's add handler](code-reuse.md#one-cart-rule-two-buttons). The − button calls a separate handler in `App.tsx` that ignores missing IDs and stops at one unit.
+
+**Try it** — Add Vitamin C and Magnesium once each. Increase Vitamin C to two, then decrease it to one. The badge should go from 2 to 3 and back to 2. Magnesium should stay at one. Removing a whole row is still pending at this commit.
+
 ## Homepage and product catalog
 
 | Commit | Concept | What to inspect |

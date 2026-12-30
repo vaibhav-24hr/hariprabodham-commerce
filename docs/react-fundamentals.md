@@ -398,11 +398,62 @@ The accumulator is the running total. For each cart item, the callback adds its 
 
 ## Q25. How can the cart display product details using only an ID and quantity?
 
-**Interview answer** — I use `.map()` on the cart entries to render one row per product. For each entry, I use `.find()` on the catalog to match the product's `id` to the entry's `productId`. The catalog supplies the name, image and price. The cart supplies the quantity.
+**Interview answer** — For each cart entry, I use `.find()` on the catalog to match the product's `id` to the entry's `productId`. The catalog supplies the name, image and price. The cart supplies the quantity.
 
 **Project example** — An entry for product 4 with quantity 2 should display one row for Magnesium, priced at $18.99 each, with quantity 2.
 
 **Common mistakes** — `.filter()` returns an array even when only one product matches. `.find()` returns the first match or `undefined`. If the catalog no longer contains the product, show an unavailable message before trying to read its details.
+
+## Q26. Why does React need a stable key for each cart row?
+
+**Interview answer** — React uses keys to match sibling elements across renders. When rows move or disappear, stable keys help React preserve the right component state for each remaining item.
+
+**Project example** — In `Cart.tsx`, each product has one row, so `item.id` works as its key. If Vitamin C is removed, Magnesium moves from the second position to the first. Its key stays 4. With array indexes as keys, React could reuse the first row's local input state for Magnesium.
+
+| Identifier | Who uses it? |
+| --- | --- |
+| React `key` | React matches rows within the same list. The key does not appear as an HTML attribute. |
+| HTML `id` | The browser identifies an element in the document. |
+| Product ID | Cart handlers use the ID passed to them to select the entry to update or remove. |
+
+**Common mistake** — A component cannot read `key` through its props. Give the handler the product ID directly, even when that same ID supplies the key.
+
+## Q27. Why does Cart use `.map()` twice?
+
+**Interview answer** — The first pass prepares the data. The second turns that data into JSX. I separated them so I could test the product lookup and quantities before building the interface. React also allows a single pass if the lookup and rendering are easy to follow together.
+
+| Pass in `Cart.tsx` | Input | Output for two bottles of Magnesium |
+| --- | --- | --- |
+| `props.cartItems.map()` | Product ID 4 and quantity 2 | A copy of the catalog product with quantity 2 |
+| `shoppingCart.map()` | The combined object | One row showing Magnesium, $18.99 per bottle and quantity 2 |
+
+**Common mistake** — Returning `null` for a missing product keeps a slot in the first array but loses the ID for that slot. If the second pass renders an unavailable message, that element also needs a [stable key](#q26-why-does-react-need-a-stable-key-for-each-cart-row). Keep the original product ID available even when the lookup fails.
+
+## Q28. Why reuse `handleAddToCart` for the cart's + button?
+
+**Interview answer** — Both buttons add one unit of a product. I keep that rule in `App`, where the cart state lives, and pass the same callback to both buttons. Each button supplies its own product ID. That keeps the behavior consistent when the rule changes.
+
+**Project example** — Adding Magnesium from its product card creates a row. Pressing + in that row sends the same ID and increases the quantity to two. See the [callback flow and reuse inventory](code-reuse.md#one-cart-rule-two-buttons).
+
+**Common mistake** — Copying the update logic into `Cart` would create a second place to maintain it. Pass the callback down and call it on click. Keep the quantity in the existing cart state.
+
+## Q29. Which array should I use to calculate the cart subtotal?
+
+**Interview answer** — I derive the subtotal during rendering from `shoppingCart`. Each matched entry has both the unit price and the quantity. I use `.reduce()` to add each line total in cents, starting at zero. I convert to dollars only for display.
+
+**Project example** — Two bottles of Vitamin C at 1,299 cents each plus one bottle of Magnesium at 1,899 cents total 4,497 cents ($44.97). An empty cart totals zero. For an unavailable entry, keep the running total unchanged because the entry has no price.
+
+**Common mistakes** — `props.cartItems` contains only IDs and quantities. The catalog field is `priceInCents`. Storing a second subtotal in state would require synchronizing it with every cart change. See [Q21 on derived values](#q21-should-totalquantity-have-its-own-state).
+
+## Q30. Why should I avoid updating state during rendering?
+
+**Interview answer** — Rendering should be pure. React can run a component more than once with the same inputs. If every render schedules another state update, the component can get stuck in a render loop. Updating a parent while its child renders can also trigger a React warning.
+
+**Project example** — An early version of `Cart` called the removal handler while rendering an unavailable row. Opening the cart was enough to remove a product. Now the row displays a button and waits for the customer to click it.
+
+Customer clicks Remove → `App` updates the cart → React renders the remaining rows and recalculates the badge and subtotal.
+
+**Common mistake** — Confusing render purity with API timing. A component can show a loading state while a request is pending. When the response arrives, a state update gives React the data for a new render.
 
 ## Quick recall
 

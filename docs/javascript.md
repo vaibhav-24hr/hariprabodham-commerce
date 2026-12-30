@@ -28,3 +28,13 @@
 **Project example** — In `Cart.tsx`, `{ ...product, quantity: item.quantity }` copies the product's fields into a new object and adds the customer's quantity. Two customers can select different quantities of the same product without changing the catalog.
 
 **Common mistake** — The colon in this object separates a key from its value. Compare it with the type annotation in [TypeScript Q8](typescript.md#q8-do-i-need-to-repeat-the-property-types-when-i-call-a-state-setter).
+
+## Q3. Why calculate the cart subtotal in cents?
+
+**Interview answer** — JavaScript uses binary floating-point numbers, so it can only approximate some decimal prices. I use integer cents for addition and multiplication by whole quantities. Those operations are exact while the inputs and results stay within the safe integer range. I convert to dollars when displaying the subtotal.
+
+**Example** — In JavaScript, 0.1 + 0.2 evaluates to 0.30000000000000004. In cents, 10 + 20 gives exactly 30.
+
+**Cart example** — Ten bottles of Vitamin C at 1,299 cents each cost 12,990 cents. Dividing by 100 gives 129.9. Formatting the display to two decimal places gives $129.90.
+
+**Common mistake** — `.toFixed(2)` returns a string. Keep the [subtotal calculation](react-fundamentals.md#q29-which-array-should-i-use-to-calculate-the-cart-subtotal) numeric and format the final value once, outside the product loop.
